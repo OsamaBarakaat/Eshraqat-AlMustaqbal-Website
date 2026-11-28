@@ -23,13 +23,20 @@ import {
   ChevronRight,
   Phone,
   MessageCircle,
+  Navigation,
+  Compass,
+  ExternalLink,
+  Tag,
 } from "lucide-react";
 import { Property } from "@/types/property";
 import { formatPrice } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
 import { useCompare } from "@/lib/compare-context";
+import { useClientAuth } from "@/lib/client-auth";
+import { ApiService } from "@/lib/api-service";
 import { BookingModal } from "@/components/booking/booking-modal";
 import { ShareModal } from "@/components/share/share-modal";
+import { ClientAuthModal } from "@/components/auth/client-auth-modal";
 import { PropertyCard } from "@/components/properties/property-card";
 import { FloatingGoldenBubbles } from "@/components/shared/floating-golden-bubbles";
 
@@ -49,6 +56,47 @@ export function PropertyDetailClient({ property, similarProperties }: PropertyDe
   const [touchEndX, setTouchEndX] = useState<number | null>(null);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [pendingOpenMap, setPendingOpenMap] = useState(false);
+
+  const { user, isLoggedIn } = useClientAuth();
+
+  const handleOpenMap = (e?: React.MouseEvent) => {
+    if (e) e.preventDefault();
+    if (!googleMapsUrl) return;
+
+    if (!isLoggedIn || !user) {
+      setPendingOpenMap(true);
+      setAuthModalOpen(true);
+      return;
+    }
+
+    // Authenticated: log interaction and open map
+    ApiService.recordMapInteraction(property.id, user.id, user.token);
+    window.open(googleMapsUrl, "_blank", "noopener,noreferrer");
+  };
+
+  const handleAuthSuccess = () => {
+    if (pendingOpenMap && googleMapsUrl) {
+      setPendingOpenMap(false);
+      const saved =
+        localStorage.getItem("eshraqat_client_auth_user_v2") ||
+        sessionStorage.getItem("eshraqat_client_auth_user_v2");
+      let clientId = user?.id;
+      let token = user?.token;
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          clientId = parsed.id || clientId;
+          token = parsed.token || token;
+        } catch {
+          // ignore
+        }
+      }
+      ApiService.recordMapInteraction(property.id, clientId, token);
+      window.open(googleMapsUrl, "_blank", "noopener,noreferrer");
+    }
+  };
 
   useEffect(() => {
     setIsMounted(true);
@@ -116,23 +164,28 @@ export function PropertyDetailClient({ property, similarProperties }: PropertyDe
     setTouchEndX(null);
   };
 
-  // Mortgage Calculator State
-  const [downPaymentPercent, setDownPaymentPercent] = useState(20);
-  const [loanYears, setLoanYears] = useState(25);
-  const [interestRate, setInterestRate] = useState(4.5);
-
   const isCompared = isInCompare(property.id);
 
-  // Calculate monthly mortgage payment
-  const downPayment = (property.price * downPaymentPercent) / 100;
-  const principal = property.price - downPayment;
-  const monthlyRate = interestRate / 100 / 12;
-  const totalMonths = loanYears * 12;
-  const monthlyPayment =
-    monthlyRate > 0
-      ? (principal * (monthlyRate * Math.pow(1 + monthlyRate, totalMonths))) /
-        (Math.pow(1 + monthlyRate, totalMonths) - 1)
-      : principal / totalMonths;
+  // Discount & Offers
+  const hasDiscount = Boolean(
+    (property.originalPrice && Number(property.originalPrice) > Number(property.price)) ||
+    (property.discountPercentage && Number(property.discountPercentage) > 0)
+  );
+  const discountPercent = property.discountPercentage || (
+    property.originalPrice && Number(property.originalPrice) > Number(property.price)
+      ? Math.round(((Number(property.originalPrice) - Number(property.price)) / Number(property.originalPrice)) * 100)
+      : 0
+  );
+  const savingsAmount = property.originalPrice && Number(property.originalPrice) > Number(property.price)
+    ? Number(property.originalPrice) - Number(property.price)
+    : 0;
+
+  const isSold = property.status === "SOLD";
+  const isRented = property.status === "RENTED";
+  const isUnavailable = isSold || isRented;
+
+  // Google Maps Direction URL (Strictly optional from admin dashboard)
+  const googleMapsUrl = property.googleMapsUrl?.trim() || "";
 
   return (
     <div className={`relative min-h-screen pt-32 pb-24 bg-[#09090B] text-foreground overflow-hidden ${dir === "rtl" ? "text-right" : "text-left"}`}>
@@ -184,6 +237,46 @@ export function PropertyDetailClient({ property, similarProperties }: PropertyDe
             </button>
           </div>
         </div>
+
+        {/* Distinctive Status Notice Banner if Sold or Rented */}
+        {isUnavailable && (
+          <div
+            className={`p-4 sm:p-5 rounded-2xl border flex items-center justify-between gap-4 shadow-xl ${
+              isSold
+                ? "bg-rose-950/40 border-rose-500/40 text-rose-200"
+                : "bg-amber-950/40 border-amber-500/40 text-amber-200"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <span
+                className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider ${
+                  isSold
+                    ? "bg-rose-600 text-white shadow-md shadow-rose-950"
+                    : "bg-amber-600 text-white shadow-md shadow-amber-950"
+                }`}
+              >
+                {isSold ? (lang === "en" ? "SOLD" : "تم البيع") : (lang === "en" ? "RENTED" : "تم التأجير")}
+              </span>
+              <div>
+                <h4 className="font-bold text-sm sm:text-base text-white">
+                  {isSold
+                    ? (lang === "en" ? "This Property Has Been Sold" : "تم بيع هذا العقار بنجاح")
+                    : (lang === "en" ? "This Property Has Been Rented" : "تم تأجير هذا العقار بنجاح")}
+                </h4>
+                <p className="text-xs text-zinc-300 mt-0.5">
+                  {isSold
+                    ? (lang === "en"
+                        ? "This property was marketed and successfully sold via Eshraqat Al-Mustaqbal Platform."
+                        : "تم تسويق وإتمام صفقة بيع هذا العقار بنجاح عبر منصة إشراقة المستقبل للتسويق العقاري.")
+                    : (lang === "en"
+                        ? "This property was marketed and successfully rented via Eshraqat Al-Mustaqbal Platform."
+                        : "تم تأجير هذا العقار بنجاح وإشغاله عبر منصة إشراقة المستقبل للتسويق العقاري.")}
+                </p>
+              </div>
+            </div>
+            <CheckCircle2 className={`w-6 h-6 shrink-0 hidden sm:block ${isSold ? "text-rose-400" : "text-amber-400"}`} />
+          </div>
+        )}
 
         {/* Gallery Section */}
         <div className="space-y-3">
@@ -241,12 +334,30 @@ export function PropertyDetailClient({ property, similarProperties }: PropertyDe
 
             {/* Price Floating Pill */}
             <div className={`absolute bottom-4 ${dir === "rtl" ? "right-4 text-right" : "left-4 text-left"} p-4 rounded-2xl bg-black/85 backdrop-blur-md border border-[#C5A059]/40 text-white z-10 pointer-events-none`}>
-              <span className="text-xs text-zinc-400 block font-light">
+              <span className="text-[11px] text-zinc-400 block font-light">
                 {lang === "en" ? "Total Price" : "السعر الإجمالي"}
               </span>
-              <span className="text-xl sm:text-2xl font-bold font-mono text-[#F3E5AB]">
-                {formatPrice(property.price, undefined, lang)}
-              </span>
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="text-xl sm:text-2xl font-bold font-mono text-[#F3E5AB]">
+                  {formatPrice(property.price, undefined, lang)}
+                </span>
+                {hasDiscount && property.originalPrice && (
+                  <span className="text-sm font-mono text-zinc-400 line-through">
+                    {formatPrice(property.originalPrice, undefined, lang)}
+                  </span>
+                )}
+              </div>
+              {hasDiscount && (
+                <div className="mt-1 flex items-center gap-1.5 text-xs text-rose-400 font-bold">
+                  <Tag className="w-3.5 h-3.5" />
+                  <span>{lang === "en" ? `Special Offer (-${discountPercent}%)` : `عرض خاص (خصم ${discountPercent}%)`}</span>
+                  {savingsAmount > 0 && (
+                    <span className="text-emerald-400 text-[11px] font-normal mr-1">
+                      {lang === "en" ? `• Saved ${formatPrice(savingsAmount, undefined, lang)}` : `• وفرت ${formatPrice(savingsAmount, undefined, lang)}`}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -275,51 +386,206 @@ export function PropertyDetailClient({ property, similarProperties }: PropertyDe
           <div className="lg:col-span-8 space-y-8">
             {/* Title & Code */}
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs text-[#C5A059] font-medium">
-                <MapPin className="w-4 h-4" />
-                <span>{property.city} - {property.district}</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#C5A059] font-medium">
+                {hasDiscount && (
+                  <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-rose-600 to-amber-500 text-white shadow-md flex items-center gap-1">
+                    <Tag className="w-3.5 h-3.5 fill-current" />
+                    <span>{lang === "en" ? `Special Offer (-${discountPercent}%)` : `عرض خاص (خصم ${discountPercent}%)`}</span>
+                  </span>
+                )}
+                <MapPin className="w-4 h-4 shrink-0" />
+                <span>
+                  {property.district && property.district !== property.city
+                    ? `${property.city} - ${property.district}`
+                    : property.city}
+                </span>
+                {property.streetAddress && (
+                  <>
+                    <span className="text-zinc-600">•</span>
+                    <span className="text-zinc-300 font-normal">{property.streetAddress}</span>
+                  </>
+                )}
                 <span className="text-zinc-600">•</span>
                 <span className="font-mono text-zinc-400">
-                  {lang === "en" ? `Code: ${property.code}` : `كود: ${property.code}`}
+                  {lang === "en" ? `National Address: ${property.code}` : `العنوان الوطني: ${property.code}`}
                 </span>
+                {property.licenseNumber && (
+                  <>
+                    <span className="text-zinc-600">•</span>
+                    <span className="text-[#C5A059] font-medium font-mono">
+                      {lang === "en" ? `License: ${property.licenseNumber}` : `رقم الترخيص: ${property.licenseNumber}`}
+                    </span>
+                  </>
+                )}
               </div>
               <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-snug">
                 {property.title}
               </h1>
             </div>
 
-            {/* Quick Specs Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-[#141418] border border-white/5 text-center">
-              <div className="p-3 rounded-xl bg-[#1C1C22]">
-                <Maximize2 className="w-4 h-4 text-[#C5A059] mx-auto mb-1" />
-                <span className="text-[11px] text-zinc-400 block">{lang === "en" ? "Area" : "المساحة"}</span>
-                <span className="text-sm font-bold text-white font-mono">{property.area} {lang === "en" ? "m²" : "م²"}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-[#1C1C22]">
-                <Bed className="w-4 h-4 text-[#C5A059] mx-auto mb-1" />
-                <span className="text-[11px] text-zinc-400 block">{lang === "en" ? "Bedrooms" : "غرف النوم"}</span>
-                <span className="text-sm font-bold text-white font-mono">{property.bedrooms} {lang === "en" ? "Rooms" : "غرف"}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-[#1C1C22]">
-                <Bath className="w-4 h-4 text-[#C5A059] mx-auto mb-1" />
-                <span className="text-[11px] text-zinc-400 block">{lang === "en" ? "Bathrooms" : "دورات المياه"}</span>
-                <span className="text-sm font-bold text-white font-mono">{property.bathrooms} {lang === "en" ? "Baths" : "حمامات"}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-[#1C1C22]">
-                <Car className="w-4 h-4 text-[#C5A059] mx-auto mb-1" />
-                <span className="text-[11px] text-zinc-400 block">{lang === "en" ? "Parking" : "المواقف"}</span>
-                <span className="text-sm font-bold text-white font-mono">{property.parkingSpaces || 2} {lang === "en" ? "Spots" : "مواقف"}</span>
-              </div>
-            </div>
+            {/* Quick Specs Grid - Dynamically rendered based on backend data */}
+            {(() => {
+              const specs = [
+                {
+                  id: "area",
+                  icon: Maximize2,
+                  label: lang === "en" ? "Area" : "المساحة",
+                  value: `${property.area} ${property.areaUnit || (lang === "en" ? "m²" : "م²")}`,
+                  show: Boolean(property.area && property.area > 0),
+                },
+                {
+                  id: "bedrooms",
+                  icon: Bed,
+                  label: lang === "en" ? "Bedrooms" : "غرف النوم",
+                  value: `${property.bedrooms} ${lang === "en" ? "Rooms" : "غرف"}`,
+                  show: Boolean(property.bedrooms && property.bedrooms > 0),
+                },
+                {
+                  id: "bathrooms",
+                  icon: Bath,
+                  label: lang === "en" ? "Bathrooms" : "دورات المياه",
+                  value: `${property.bathrooms} ${lang === "en" ? "Baths" : "حمامات"}`,
+                  show: Boolean(property.bathrooms && property.bathrooms > 0),
+                },
+                {
+                  id: "livingRooms",
+                  icon: Home,
+                  label: lang === "en" ? "Living Rooms" : "صالات المعيشة",
+                  value: `${property.livingRooms} ${lang === "en" ? "Salons" : "صالات"}`,
+                  show: Boolean(property.livingRooms && property.livingRooms > 0),
+                },
+                {
+                  id: "parking",
+                  icon: Car,
+                  label: lang === "en" ? "Parking" : "المواقف",
+                  value: `${property.parkingSpaces} ${lang === "en" ? "Spots" : "مواقف"}`,
+                  show: Boolean(property.parkingSpaces && property.parkingSpaces > 0),
+                },
+                {
+                  id: "classification",
+                  icon: Compass,
+                  label: lang === "en" ? "Land Classification" : "تصنيف الأرض",
+                  value: property.landClassification,
+                  show: Boolean(property.landClassification),
+                },
+                {
+                  id: "water",
+                  icon: Award,
+                  label: lang === "en" ? "Water Availability" : "توفر المياه",
+                  value: property.waterAvailability ? (lang === "en" ? "Available" : "متوفرة") : (lang === "en" ? "Not available" : "غير متوفرة"),
+                  show: property.waterAvailability !== undefined,
+                },
+                {
+                  id: "activity",
+                  icon: Award,
+                  label: lang === "en" ? "Suitable Activity" : "النشاط المناسب",
+                  value: property.commercialSuitableActivity || property.commercialCategory,
+                  show: Boolean(property.commercialSuitableActivity || property.commercialCategory),
+                },
+              ].filter((s) => s.show);
 
-            {/* Description */}
-            <div className="p-6 rounded-3xl bg-[#141418] border border-white/5 space-y-3">
-              <h3 className="text-base sm:text-lg font-bold text-white">
-                {lang === "en" ? "Property Description & Building Specs" : "وصف العقار ومواصفات البناء"}
-              </h3>
-              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-light whitespace-pre-line">
-                {property.description}
-              </p>
+              if (specs.length === 0) return null;
+
+              return (
+                <div className={`grid grid-cols-2 sm:grid-cols-${Math.min(specs.length, 4)} gap-3 p-4 rounded-2xl bg-[#141418] border border-white/5 text-center`}>
+                  {specs.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <div key={item.id} className="p-3 rounded-xl bg-[#1C1C22]">
+                        <Icon className="w-4 h-4 text-[#C5A059] mx-auto mb-1" />
+                        <span className="text-[11px] text-zinc-400 block">{item.label}</span>
+                        <span className="text-sm font-bold text-white font-mono">{item.value}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+
+            {/* Full Detailed Description */}
+            {(property.fullDescription || property.description || property.shortDescription) && (
+              <div className="p-6 rounded-3xl bg-[#141418] border border-white/5 space-y-3">
+                <h3 className="text-base sm:text-lg font-bold text-white">
+                  {lang === "en" ? "Property Description & Building Specs" : "وصف العقار ومواصفات البناء"}
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-light whitespace-pre-line">
+                  {property.fullDescription || property.description || property.shortDescription}
+                </p>
+              </div>
+            )}
+
+            {/* Location & Detailed Address */}
+            <div className="p-6 rounded-3xl bg-[#141418] border border-white/5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2.5 rounded-2xl bg-[#C5A059]/10 text-[#C5A059] border border-[#C5A059]/20 shrink-0">
+                    <MapPin className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base sm:text-lg font-bold text-white">
+                      {lang === "en" ? "Location & Detailed Address" : "الموقع الجغرافي وتفاصيل العنوان"}
+                    </h3>
+                    <p className="text-xs text-zinc-400">
+                      {lang === "en"
+                        ? "Exact site location and street landmarks"
+                        : "بيانات الموقع الجغرافي الدقيق وأبرز المعالم المحيطة بالعقار"}
+                    </p>
+                  </div>
+                </div>
+
+                {googleMapsUrl ? (
+                  <button
+                    type="button"
+                    onClick={handleOpenMap}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#C5A059]/10 hover:bg-[#C5A059]/20 text-[#C5A059] border border-[#C5A059]/30 text-xs font-semibold transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                  >
+                    <Navigation className="w-4 h-4" />
+                    <span>{lang === "en" ? "Directions on Google Maps" : "الاتجاهات على خرائط Google"}</span>
+                    <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+                  </button>
+                ) : null}
+              </div>
+
+              {/* Full Detailed Description of Location */}
+              {property.streetAddress && (
+                <div className="p-4 rounded-2xl bg-[#1C1C22] border border-[#C5A059]/30 space-y-1.5 shadow-sm">
+                  <span className="text-xs font-semibold text-[#C5A059] flex items-center gap-1.5">
+                    <Compass className="w-3.5 h-3.5" />
+                    {lang === "en" ? "Full Location Description & Street Address:" : "الوصف التفصيلي الكامل للموقع واسم الشارع:"}
+                  </span>
+                  <p className="text-sm text-zinc-100 leading-relaxed font-medium whitespace-pre-line">
+                    {property.streetAddress}
+                  </p>
+                </div>
+              )}
+
+              {/* Geographic Data Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-3.5 rounded-2xl bg-[#1C1C22] border border-white/5">
+                  <span className="text-[11px] text-zinc-400 block mb-1">
+                    {lang === "en" ? "City" : "المدينة"}
+                  </span>
+                  <span className="text-sm font-bold text-white block">
+                    {property.city}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-[#1C1C22] border border-white/5">
+                  <span className="text-[11px] text-zinc-400 block mb-1">
+                    {lang === "en" ? "District / Area" : "الحي / المنطقة"}
+                  </span>
+                  <span className="text-sm font-bold text-white block">
+                    {property.district}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-[#1C1C22] border border-white/5">
+                  <span className="text-[11px] text-zinc-400 block mb-1">
+                    {lang === "en" ? "Country" : "الدولة"}
+                  </span>
+                  <span className="text-sm font-bold text-white block">
+                    {property.country || (lang === "en" ? "Saudi Arabia" : "المملكة العربية السعودية")}
+                  </span>
+                </div>
+              </div>
             </div>
 
             {/* Amenities & Features */}
@@ -337,7 +603,7 @@ export function PropertyDetailClient({ property, similarProperties }: PropertyDe
               </div>
             </div>
 
-            {/* Mortgage Calculator */}
+            {/* Mortgage Calculator - Feature commented out temporarily as requested
             <div className="p-6 rounded-3xl bg-[#141418] border border-white/5 space-y-5">
               <div className="flex items-center gap-2 text-white">
                 <Calculator className="w-5 h-5 text-[#C5A059]" />
@@ -349,75 +615,15 @@ export function PropertyDetailClient({ property, similarProperties }: PropertyDe
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs text-zinc-400 mb-1">
-                    {lang === "en" ? `Down Payment (${downPaymentPercent}%):` : `الدفعة الأولى (${downPaymentPercent}%):`}
+                    {lang === "en" ? `Down Payment (20%):` : `الدفعة الأولى (20%):`}
                   </label>
                   <span className="font-mono text-sm font-bold text-[#C5A059] block mb-2">
-                    {formatPrice(downPayment, undefined, lang)}
-                  </span>
-                  <input
-                    type="range"
-                    min={10}
-                    max={50}
-                    step={5}
-                    value={downPaymentPercent}
-                    onChange={(e) => setDownPaymentPercent(Number(e.target.value))}
-                    className="w-full accent-[#C5A059]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">
-                    {lang === "en" ? `Loan Term (${loanYears} Years):` : `مدة التمويل (${loanYears} سنة):`}
-                  </label>
-                  <span className="font-mono text-sm font-bold text-white block mb-2">
-                    {lang === "en" ? `${loanYears * 12} Monthly installments` : `${loanYears * 12} قسط شهري`}
-                  </span>
-                  <input
-                    type="range"
-                    min={5}
-                    max={30}
-                    step={5}
-                    value={loanYears}
-                    onChange={(e) => setLoanYears(Number(e.target.value))}
-                    className="w-full accent-[#C5A059]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">
-                    {lang === "en" ? "Estimated Interest Rate:" : "نسبة المرابحة التقديرية:"}
-                  </label>
-                  <span className="font-mono text-sm font-bold text-white block mb-2">
-                    {lang === "en" ? `${interestRate}% / Year` : `${interestRate}% سنوياً`}
-                  </span>
-                  <input
-                    type="range"
-                    min={3}
-                    max={8}
-                    step={0.5}
-                    value={interestRate}
-                    onChange={(e) => setInterestRate(Number(e.target.value))}
-                    className="w-full accent-[#C5A059]"
-                  />
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-[#1C1C22] border border-[#C5A059]/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right">
-                <div>
-                  <span className="text-xs text-zinc-400 block">
-                    {lang === "en" ? "Estimated Monthly Installment" : "القسط الشهري التقديري"}
-                  </span>
-                  <span className="text-xl sm:text-2xl font-extrabold text-[#F3E5AB] font-mono">
-                    {formatPrice(Math.round(monthlyPayment), undefined, lang)} {lang === "en" ? "/ month" : "/ شهرياً"}
+                    {formatPrice((property.price * 20) / 100, undefined, lang)}
                   </span>
                 </div>
-                <span className="text-[11px] text-zinc-500 max-w-xs">
-                  {lang === "en"
-                    ? "* This calculation is illustrative and subject to bank terms and applicant credit profile."
-                    : "* الحسبة استرشادية وتخضع لشروط البنك الممول وتاريخ المستفيد الائتماني."}
-                </span>
               </div>
             </div>
+            */}
           </div>
 
           {/* Sticky Sidebar (4 Cols) */}
@@ -427,19 +633,49 @@ export function PropertyDetailClient({ property, similarProperties }: PropertyDe
                 <span className="text-xs text-zinc-400">
                   {lang === "en" ? "Property Price" : "سعر العقار"}
                 </span>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#F3E5AB] font-mono">
-                  {formatPrice(property.price, undefined, lang)}
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <span className="text-2xl sm:text-3xl font-extrabold text-[#F3E5AB] font-mono">
+                    {formatPrice(property.price, undefined, lang)}
+                  </span>
+                  {hasDiscount && property.originalPrice && (
+                    <span className="text-sm font-mono text-zinc-400 line-through">
+                      {formatPrice(property.originalPrice, undefined, lang)}
+                    </span>
+                  )}
                 </div>
+                {hasDiscount && (
+                  <div className="pt-1 flex items-center gap-1.5 text-xs text-rose-400 font-bold">
+                    <Tag className="w-3.5 h-3.5" />
+                    <span>{lang === "en" ? `Special Offer (-${discountPercent}%)` : `عرض خاص (خصم ${discountPercent}%)`}</span>
+                  </div>
+                )}
               </div>
 
               {/* Direct Booking CTA */}
-              <button
-                onClick={() => setBookingOpen(true)}
-                className="w-full py-4 px-4 rounded-2xl font-bold text-sm bg-gradient-to-r from-[#C5A059] to-[#D4AF37] hover:brightness-110 text-black shadow-lg shadow-[#C5A059]/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Calendar className="w-4 h-4" />
-                <span>{lang === "en" ? "Book a Site Viewing" : "احجز موعد معاينة ميدانية"}</span>
-              </button>
+              {isUnavailable ? (
+                <div
+                  className={`w-full py-4 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 border select-none ${
+                    isSold
+                      ? "bg-rose-950/50 text-rose-300 border-rose-800/60 shadow-lg shadow-rose-950/40"
+                      : "bg-amber-950/50 text-amber-300 border-amber-800/60 shadow-lg shadow-amber-950/40"
+                  }`}
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>
+                    {isSold
+                      ? (lang === "en" ? "Property Sold Out" : "تم بيع هذا العقار بنجاح")
+                      : (lang === "en" ? "Property Rented" : "تم تأجير هذا العقار بنجاح")}
+                  </span>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setBookingOpen(true)}
+                  className="w-full py-4 px-4 rounded-2xl font-bold text-sm bg-gradient-to-r from-[#C5A059] to-[#D4AF37] hover:brightness-110 text-black shadow-lg shadow-[#C5A059]/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Calendar className="w-4 h-4" />
+                  <span>{lang === "en" ? "Book a Site Viewing" : "احجز موعد معاينة ميدانية"}</span>
+                </button>
+              )}
 
               {/* WhatsApp Quick Connect */}
               <button
@@ -449,6 +685,34 @@ export function PropertyDetailClient({ property, similarProperties }: PropertyDe
                 <MessageCircle className="w-4 h-4" />
                 <span>{lang === "en" ? "Share via WhatsApp" : "مشاركة العرض عبر الواتساب"}</span>
               </button>
+
+              {/* Location Snapshot */}
+              <div className="p-4 rounded-2xl bg-[#1C1C22] border border-white/5 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-[#C5A059] font-bold">
+                    <MapPin className="w-3.5 h-3.5 shrink-0" />
+                    <span>{lang === "en" ? "Property Location" : "موقع العقار"}</span>
+                  </div>
+                  {googleMapsUrl && (
+                    <button
+                      type="button"
+                      onClick={handleOpenMap}
+                      className="text-[11px] text-[#C5A059] hover:underline flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0"
+                    >
+                      <span>{lang === "en" ? "Map" : "الخريطة"}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+                <p className="text-white font-medium">
+                  {property.city} - {property.district}
+                </p>
+                {property.streetAddress && (
+                  <p className="text-zinc-300 text-[11px] leading-relaxed pt-1.5 border-t border-white/5 font-normal">
+                    {property.streetAddress}
+                  </p>
+                )}
+              </div>
 
               {/* Guarantee items */}
               <div className="pt-3 border-t border-white/5 space-y-2.5 text-xs text-zinc-400">
@@ -602,6 +866,16 @@ export function PropertyDetailClient({ property, similarProperties }: PropertyDe
           onClose={() => setShareOpen(false)}
         />
       )}
+
+      {/* Auth Modal required before viewing map if not logged in */}
+      <ClientAuthModal
+        isOpen={authModalOpen}
+        onClose={() => {
+          setAuthModalOpen(false);
+          setPendingOpenMap(false);
+        }}
+        onSuccess={handleAuthSuccess}
+      />
     </div>
   );
 }

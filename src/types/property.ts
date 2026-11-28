@@ -10,24 +10,37 @@ export type PropertyType =
 
 export type PropertyPurpose = "SALE" | "RENT" | "INVESTMENT";
 
-export type PropertyStatus = "PUBLISHED" | "DRAFT" | "ARCHIVED";
+export type PropertyStatus = "PUBLISHED" | "DRAFT" | "ARCHIVED" | "SOLD" | "RENTED";
 
 export interface Property {
   id: string;
   code: string;
+  licenseNumber?: string;
   title: string;
   titleEn?: string;
   description: string;
   descriptionEn?: string;
+  fullDescription?: string;
+  shortDescription?: string;
   price: number;
+  originalPrice?: number;
+  discountPercentage?: number;
+  currency?: string;
   category?: PropertyCategory | string;
   type: PropertyType;
   purpose: PropertyPurpose;
+  country?: string;
   city: string;
   district: string;
-  area: number; // in sq meters
-  bedrooms: number;
-  bathrooms: number;
+  streetAddress?: string;
+  locationDescription?: string;
+  latitude?: number;
+  longitude?: number;
+  googleMapsUrl?: string;
+  area: number;
+  areaUnit?: string;
+  bedrooms?: number;
+  bathrooms?: number;
   livingRooms?: number;
   yearBuilt?: number;
   featured?: boolean;
@@ -39,4 +52,14 @@ export interface Property {
   hasElectronicDeed?: boolean;
   finishingType?: string;
   parkingSpaces?: number;
+  landClassification?: string;
+  waterAvailability?: boolean;
+  commercialCategory?: string;
+  commercialSuitableActivity?: string;
+  // SEO & Metadata
+  seoTitle?: string;
+  metaDescription?: string;
+  slug?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
