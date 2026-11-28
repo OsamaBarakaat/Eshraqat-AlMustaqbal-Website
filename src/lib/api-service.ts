@@ -3,7 +3,7 @@ import { ClientBooking } from "@/lib/client-bookings";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://eshraqat-almustaqbal-backend.vercel.app/api/v1";
+  "https://eshraqatalmustaqbal.com/api/v1";
 
 export interface DistrictItem {
   id: string;
