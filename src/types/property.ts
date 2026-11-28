@@ -1,12 +1,36 @@
-export type PropertyCategory = "RESIDENTIAL" | "COMMERCIAL" | "AGRICULTURAL";
+export type PropertyCategory = "RESIDENTIAL" | "COMMERCIAL" | "AGRICULTURAL" | "MIXED_USE";
 
 export type PropertyType =
   | "VILLA"
   | "APARTMENT"
-  | "PENTHOUSE"
   | "PALACE"
+  | "FLOOR"
+  | "GROUND_FLOOR"
+  | "UPPER_FLOOR"
+  | "STUDIO"
+  | "PENTHOUSE"
+  | "DUPLEX"
+  | "TOWNHOUSE"
+  | "BUILDING"
+  | "CHALET"
+  | "OFFICE"
+  | "SHOP"
+  | "WAREHOUSE"
+  | "WORKSHOP"
+  | "KIOSK"
+  | "COMMERCIAL_BUILDING"
+  | "COMMERCIAL_TOWER"
+  | "COMMERCIAL_CENTER"
+  | "HOTEL"
+  | "EVENT_HALL"
+  | "MIXED_BUILDING"
+  | "MIXED_TOWER"
+  | "MIXED_COMPLEX"
   | "LAND"
-  | "COMMERCIAL";
+  | "FARM"
+  | "AGRICULTURAL_LAND"
+  | "COMMERCIAL"
+  | string;
 
 export type PropertyPurpose = "SALE" | "RENT" | "INVESTMENT";
 

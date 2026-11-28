@@ -27,6 +27,11 @@ import { Property, PropertyType, PropertyPurpose } from "@/types/property";
 import { PropertyCard } from "@/components/properties/property-card";
 import { useLanguage } from "@/lib/i18n";
 import { FloatingGoldenBubbles } from "@/components/shared/floating-golden-bubbles";
+import {
+  ALL_PROPERTY_TYPES,
+  getPropertyTypesByCategory,
+  getPropertyTypeLabel,
+} from "@/lib/constants/property-types";
 
 const PAGE_SIZE = 12;
 
@@ -41,7 +46,8 @@ function PropertiesCatalogContent() {
 
   // Filter States
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedType, setSelectedType] = useState<string>("ALL");
+  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
+  const [selectedPropertyType, setSelectedPropertyType] = useState<string>("ALL");
   const [selectedPurpose, setSelectedPurpose] = useState<string>("ALL");
   const [selectedStatus, setSelectedStatus] = useState<string>("ALL");
   const [selectedCityId, setSelectedCityId] = useState<string>("ALL");
@@ -49,6 +55,11 @@ function PropertiesCatalogContent() {
   const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
   const [priceInput, setPriceInput] = useState<string>("");
   const [onlyDiscounts, setOnlyDiscounts] = useState<boolean>(false);
+
+  // Computed available property types matching selected category
+  const availableTypesForCategory = useMemo(() => {
+    return getPropertyTypesByCategory(selectedCategory);
+  }, [selectedCategory]);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -59,8 +70,18 @@ function PropertiesCatalogContent() {
     const purpose = searchParams.get("purpose");
     if (purpose) setSelectedPurpose(purpose.toUpperCase());
 
+    const cat = searchParams.get("category");
+    if (cat) setSelectedCategory(cat.toUpperCase());
+
     const type = searchParams.get("type");
-    if (type) setSelectedType(type.toUpperCase());
+    if (type) {
+      const upper = type.toUpperCase();
+      if (["RESIDENTIAL", "COMMERCIAL", "MIXED_USE", "AGRICULTURAL"].includes(upper)) {
+        setSelectedCategory(upper);
+      } else {
+        setSelectedPropertyType(upper);
+      }
+    }
 
     const statusParam = searchParams.get("status");
     if (statusParam) setSelectedStatus(statusParam.toUpperCase());
@@ -123,7 +144,8 @@ function PropertiesCatalogContent() {
     const debounceTimer = setTimeout(() => {
       ApiService.getProperties({
         search: searchTerm,
-        category: selectedType !== "ALL" ? selectedType : undefined,
+        category: selectedCategory !== "ALL" ? selectedCategory : undefined,
+        type: selectedPropertyType !== "ALL" ? selectedPropertyType : undefined,
         purpose: selectedPurpose !== "ALL" ? selectedPurpose : undefined,
         status: selectedStatus !== "ALL" ? selectedStatus : undefined,
         cityId: selectedCityId !== "ALL" ? selectedCityId : undefined,
@@ -149,7 +171,8 @@ function PropertiesCatalogContent() {
     };
   }, [
     searchTerm,
-    selectedType,
+    selectedCategory,
+    selectedPropertyType,
     selectedPurpose,
     selectedStatus,
     selectedCityId,
@@ -219,7 +242,8 @@ function PropertiesCatalogContent() {
 
   const resetFilters = () => {
     setSearchTerm("");
-    setSelectedType("ALL");
+    setSelectedCategory("ALL");
+    setSelectedPropertyType("ALL");
     setSelectedPurpose("ALL");
     setSelectedStatus("ALL");
     setSelectedCityId("ALL");
@@ -342,15 +366,15 @@ function PropertiesCatalogContent() {
           </div>
 
           {/* Bottom row: Dynamic Filters Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 pt-4 border-t border-white/5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3 pt-4 border-t border-white/5">
             {/* 1. Category */}
             <div>
               <label className="block text-[11px] font-semibold text-zinc-300 mb-1.5">
                 {lang === "en" ? "Category" : "تصنيف العقار"}
               </label>
               <select
-                value={selectedType}
-                onChange={(e) => setSelectedType(e.target.value)}
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
                 className="w-full px-3 py-2 bg-[#1C1C22] border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-[#C5A059] cursor-pointer"
               >
                 <option value="ALL">
@@ -362,9 +386,42 @@ function PropertiesCatalogContent() {
                 <option value="COMMERCIAL">
                   {lang === "en" ? "Commercial & Office" : "تجاري وإداري"}
                 </option>
+                <option value="MIXED_USE">
+                  {lang === "en" ? "Mixed-use" : "عقار مختلط"}
+                </option>
                 <option value="AGRICULTURAL">
                   {lang === "en" ? "Land & Agricultural" : "أراضي وزراعي"}
                 </option>
+              </select>
+            </div>
+
+            {/* 2. Property Type */}
+            <div>
+              <label className="block text-[11px] font-semibold text-zinc-300 mb-1.5">
+                {lang === "en" ? "Property Type" : "نوع العقار"}
+              </label>
+              <select
+                value={selectedPropertyType}
+                onChange={(e) => setSelectedPropertyType(e.target.value)}
+                className="w-full px-3 py-2 bg-[#1C1C22] border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-[#C5A059] cursor-pointer"
+              >
+                <option value="ALL">
+                  {lang === "en" ? "All Types" : "كل أنواع العقارات"}
+                </option>
+                <optgroup label={lang === "en" ? "Matching Category" : "الأنواع المتوافقة مع التصنيف"}>
+                  {availableTypesForCategory.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {lang === "en" ? t.labelEn : t.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label={lang === "en" ? "Other Types" : "كافة أنواع العقارات الأخرى"}>
+                  {ALL_PROPERTY_TYPES.filter((t) => t.category !== selectedCategory).map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {lang === "en" ? t.labelEn : t.label}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </div>
 

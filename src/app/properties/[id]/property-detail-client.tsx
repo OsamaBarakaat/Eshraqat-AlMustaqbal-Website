@@ -39,6 +39,7 @@ import { ShareModal } from "@/components/share/share-modal";
 import { ClientAuthModal } from "@/components/auth/client-auth-modal";
 import { PropertyCard } from "@/components/properties/property-card";
 import { FloatingGoldenBubbles } from "@/components/shared/floating-golden-bubbles";
+import { getPropertyTypeLabel } from "@/lib/constants/property-types";
 
 interface PropertyDetailClientProps {
   property: Property;
@@ -426,6 +427,27 @@ export function PropertyDetailClient({ property, similarProperties }: PropertyDe
             {/* Quick Specs Grid - Dynamically rendered based on backend data */}
             {(() => {
               const specs = [
+                {
+                  id: "propertyType",
+                  icon: Home,
+                  label: lang === "en" ? "Property Type" : "نوع العقار",
+                  value: getPropertyTypeLabel(property.type, lang),
+                  show: Boolean(property.type),
+                },
+                {
+                  id: "propertyCategory",
+                  icon: Compass,
+                  label: lang === "en" ? "Category" : "تصنيف العقار",
+                  value:
+                    property.category === "COMMERCIAL"
+                      ? (lang === "en" ? "Commercial & Office" : "تجاري وإداري")
+                      : property.category === "MIXED_USE"
+                      ? (lang === "en" ? "Mixed-use" : "عقار مختلط")
+                      : property.category === "AGRICULTURAL"
+                      ? (lang === "en" ? "Land & Agricultural" : "أراضي وزراعي")
+                      : (lang === "en" ? "Residential" : "سكني"),
+                  show: Boolean(property.category),
+                },
                 {
                   id: "area",
                   icon: Maximize2,

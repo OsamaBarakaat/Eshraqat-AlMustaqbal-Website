@@ -24,6 +24,7 @@ import { useCompare } from "@/lib/compare-context";
 import { formatPrice } from "@/lib/utils";
 import { BookingModal } from "@/components/booking/booking-modal";
 import { ShareModal } from "@/components/share/share-modal";
+import { getPropertyTypeLabel } from "@/lib/constants/property-types";
 
 interface PropertyCardProps {
   property: Property;
@@ -251,13 +252,9 @@ export function PropertyCard({ property }: PropertyCardProps) {
                 </span>
               </div>
               <div className="p-2 rounded-xl bg-[#1C1C22] border border-white/5">
-                <span className="text-[10px] text-zinc-400 block mb-0.5">{lang === "en" ? "Category" : "التصنيف"}</span>
-                <span className="font-bold text-[#C5A059] truncate block">
-                  {property.category === "AGRICULTURAL"
-                    ? (lang === "en" ? "Agricultural" : "أرض زراعية")
-                    : property.category === "COMMERCIAL"
-                    ? (lang === "en" ? "Commercial" : "تجاري")
-                    : (lang === "en" ? "Residential" : "سكني")}
+                <span className="text-[10px] text-zinc-400 block mb-0.5">{lang === "en" ? "Property Type" : "نوع العقار"}</span>
+                <span className="font-bold text-[#C5A059] truncate block" title={getPropertyTypeLabel(property.type, lang)}>
+                  {getPropertyTypeLabel(property.type, lang)}
                 </span>
               </div>
             </div>
