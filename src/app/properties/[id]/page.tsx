@@ -8,7 +8,7 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://eshraqat-almustaqbal.com";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://eshraqatalmustaqbal.com";
 
 // Open Graph & SEO Metadata connected with Dashboard SEO Section
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -17,20 +17,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!property) {
     return {
-      title: "العقار غير موجود | إشراقة المستقبل للتطوير العقاري",
+      title: "العقار غير موجود | إشراقة المستقبل للتسويق العقاري",
     };
   }
 
   // 1. Title Priority: Custom SEO Title from Dashboard -> Fallback to Property Title + Brand
   const shareTitle = property.seoTitle && property.seoTitle.trim().length > 0
     ? property.seoTitle.trim()
-    : `${property.title} | إشراقة المستقبل للتطوير العقاري`;
+    : `${property.title} | إشراقة المستقبل للتسويق العقاري`;
 
   const locationText = property.streetAddress
     ? `${property.city} - ${property.district} (${property.streetAddress})`
     : `${property.city} - ${property.district}`;
 
-  const defaultDescription = `عقار للبيع في ${locationText} • المساحة: ${property.area} ${property.areaUnit || "م²"} • ${property.bedrooms ? `${property.bedrooms} غرف نوم • ` : ""}السعر: ${property.price.toLocaleString("ar-SA")} ${property.currency || "ر.س"}. تفاصيل العرض والمعاينة الميدانية المباشرة من إشراقة المستقبل.`;
+  const defaultDescription = `عقار للبيع في ${locationText} • المساحة: ${property.area} ${property.areaUnit || "م²"} • ${property.bedrooms ? `${property.bedrooms} غرف نوم • ` : ""}السعر: ${property.price.toLocaleString("ar-SA")} ${property.currency || "ر.س"}. تفاصيل العرض والمعاينة الميدانية المباشرة من إشراقة المستقبل للتسويق العقاري.`;
 
   // 2. Description Priority: Custom Meta Description from Dashboard -> Fallback to specs description
   const shareDescription = property.metaDescription && property.metaDescription.trim().length > 0
@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     `عقارات حي ${property.district}`,
     `فلل للبيع في ${property.city}`,
     `شقق فاخرة ${property.city}`,
-    `إشراقة المستقبل للتطوير العقاري`,
+    `إشراقة المستقبل للتسويق العقاري`,
     property.category === "COMMERCIAL" ? "عقارات تجارية بالسعودية" : "عقارات سكنية فاخرة",
   ];
 
@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       ],
       type: "website",
       locale: "ar_SA",
-      siteName: "إشراقة المستقبل للتطوير العقاري",
+      siteName: "إشراقة المستقبل للتسويق العقاري",
     },
     twitter: {
       card: "summary_large_image",

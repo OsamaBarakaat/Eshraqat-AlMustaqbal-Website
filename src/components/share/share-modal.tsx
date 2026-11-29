@@ -30,7 +30,7 @@ export function ShareModal({ property, isOpen, onClose }: ShareModalProps) {
   const currentUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/properties/${property.id}`
-      : `https://eshraqat-almustaqbal.sa/properties/${property.id}`;
+      : `https://eshraqatalmustaqbal.com/properties/${property.id}`;
 
   // Formatted Haraj-style Saudi real estate share text
   const shareTitle = `${property.title} | إشراقة المستقبل`;
@@ -39,7 +39,7 @@ export function ShareModal({ property, isOpen, onClose }: ShareModalProps) {
 💰 السعر: ${formatPrice(property.price)}
 📐 المساحة: ${property.area} م² | 🛏️ ${property.bedrooms} غرف نوم | 🚿 ${property.bathrooms} دورات مياه
 ✨ مميزات: ${property.amenities.slice(0, 3).join("، ")}
-📍 فرصة عقارية استثنائية موثقة من إشراقة المستقبل للتطوير العقاري.
+📍 فرصة عقارية استثنائية موثقة من منصة إشراقة المستقبل للتسويق العقاري.
 
 أعجبني هذا العرض في إشراقة المستقبل:
 ${currentUrl}`;

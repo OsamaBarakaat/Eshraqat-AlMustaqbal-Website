@@ -282,7 +282,7 @@ export default function MyBookingsPage() {
 
               // Pre-filled WhatsApp advisor link
               const waMessage = encodeURIComponent(
-                `مرحباً، إشراقة المستقبل للتطوير العقاري\nأنا العميل: ${b.customerName}\nأود الاستفسار عن موعد المعاينة رقم (${b.id}) لعقار: ${b.propertyTitle}\nالمحدد بتاريخ: ${b.date} الساعة ${b.time}`
+                `مرحباً، منصة إشراقة المستقبل للتسويق العقاري\nأنا العميل: ${b.customerName}\nأود الاستفسار عن موعد المعاينة رقم (${b.id}) لعقار: ${b.propertyTitle}\nالمحدد بتاريخ: ${b.date} الساعة ${b.time}`
               );
               const waUrl = `https://wa.me/966500000000?text=${waMessage}`;
 

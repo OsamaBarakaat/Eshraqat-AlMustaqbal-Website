@@ -2370,7 +2370,7 @@ function mapBackendProperty(item: any): Property {
   const shortDescription = item.shortDescription || item.description || "";
   const fullDescription = item.fullDescription || item.description || item.shortDescription || "";
   // Short description as default description for preview cards
-  const description = shortDescription || fullDescription || "عقار فاخر تم تطويره بأرقى المعايير الإنشائية.";
+  const description = shortDescription || fullDescription || "عقار فاخر موثق عبر منصة إشراقة المستقبل للتسويق العقاري.";
 
   return {
     id: item.id || `prop-${Date.now()}`,

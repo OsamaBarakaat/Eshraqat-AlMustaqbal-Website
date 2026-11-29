@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { ApiService } from "@/lib/api-service";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://eshraqat-almustaqbal.com";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://eshraqatalmustaqbal.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static Core Pages
