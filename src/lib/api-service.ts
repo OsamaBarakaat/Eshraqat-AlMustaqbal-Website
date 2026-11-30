@@ -1,9 +1,22 @@
 import { Property, PropertyType, PropertyPurpose, PropertyCategory } from "@/types/property";
 import { ClientBooking } from "@/lib/client-bookings";
 
-const API_BASE_URL =
+const RAW_API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   "https://eshraqatalmustaqbal.com/api/v1";
+
+export const getApiBaseUrl = (): string => {
+  if (typeof window !== "undefined") {
+    return "/api/v1";
+  }
+  return RAW_API_BASE_URL;
+};
+
+const API_BASE_URL = {
+  toString: () => getApiBaseUrl(),
+  valueOf: () => getApiBaseUrl(),
+  [Symbol.toPrimitive]: () => getApiBaseUrl(),
+} as unknown as string;
 
 export interface DistrictItem {
   id: string;

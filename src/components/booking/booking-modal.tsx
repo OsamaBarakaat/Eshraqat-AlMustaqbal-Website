@@ -437,12 +437,13 @@ export function BookingModal({ property, isOpen, onClose }: BookingModalProps) {
                     </label>
                     <div className="relative">
                       <input
+                        dir="ltr"
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+966 5X XXX XXXX"
                         required
-                        className="w-full pl-9 pr-3 py-2.5 bg-[#1C1C22] border border-white/10 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:border-[#C5A059] text-xs sm:text-sm dir-ltr"
+                        className="w-full pl-9 pr-3 py-2.5 bg-[#1C1C22] border border-white/10 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:border-[#C5A059] text-xs sm:text-sm dir-ltr text-left"
                       />
                       <Phone className="absolute top-3 left-3 w-3.5 h-3.5 text-zinc-400" />
                     </div>

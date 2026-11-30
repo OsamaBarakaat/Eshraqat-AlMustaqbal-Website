@@ -199,11 +199,23 @@ export function Footer() {
               
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#C5A059] shrink-0" />
-                <span className="font-mono dir-ltr">{contact?.contactPhone || "+966 11 000 0000"}</span>
+                <span
+                  dir="ltr"
+                  className="font-mono dir-ltr inline-block text-left"
+                  style={{ direction: "ltr", unicodeBidi: "isolate" }}
+                >
+                  {contact?.contactPhone || "+966 11 000 0000"}
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#C5A059] shrink-0" />
-                <span className="font-mono dir-ltr">{contact?.email || "info@eshraqat-almustaqbal.sa"}</span>
+                <span
+                  dir="ltr"
+                  className="font-mono dir-ltr inline-block text-left"
+                  style={{ direction: "ltr", unicodeBidi: "isolate" }}
+                >
+                  {contact?.email || "info@eshraqat-almustaqbal.sa"}
+                </span>
               </div>
             </div>
 

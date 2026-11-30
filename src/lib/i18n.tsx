@@ -190,7 +190,7 @@ const translations: Record<Language, Record<string, string>> = {
     "contact.title": "يسعدنا تواصلك مع مستشارينا",
     "contact.subtitle":
       "فريقنا العقاري المتخصص جاهز للإجابة على كافة استفساراتك وتقديم استشارات استثمارية وسكنية مخصصة لاحتياجاتك.",
-    "contact.info_title": "معلومات المقر والتواصل",
+    "contact.info_title": "التواصل",
     "contact.headquarters": "المقر الرئيسي",
     "contact.address_fallback":
       "الرياض، طريق الملك فهد، حي الملقا، برج المستقبل، الطابق التاسع",
@@ -453,7 +453,7 @@ const translations: Record<Language, Record<string, string>> = {
     "contact.title": "Connect with Our Property Advisors",
     "contact.subtitle":
       "Our dedicated real estate team is ready to answer all inquiries and provide bespoke residential and investment consultations tailored to your ambitions.",
-    "contact.info_title": "Headquarters & Contact",
+    "contact.info_title": "Contact",
     "contact.headquarters": "Headquarters",
     "contact.address_fallback":
       "Riyadh, King Fahd Road, Al-Malqa District, Future Tower, 9th Floor, Saudi Arabia",

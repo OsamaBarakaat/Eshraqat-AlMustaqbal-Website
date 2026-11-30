@@ -632,11 +632,12 @@ export function ClientChatWidget() {
                       {lang === "en" ? "Phone:" : "رقم الجوال:"}
                     </label>
                     <input
+                      dir="ltr"
                       type="tel"
                       value={newPhone}
                       onChange={(e) => setNewPhone(e.target.value)}
                       placeholder="05XXXXXXXX"
-                      className="w-full px-3 py-2 bg-[#1C1C22] border border-white/10 rounded-xl text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-[#C5A059]"
+                      className="w-full px-3 py-2 bg-[#1C1C22] border border-white/10 rounded-xl text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-[#C5A059] dir-ltr text-left"
                     />
                   </div>
                 </div>

@@ -292,3 +292,10 @@ body {
 .policy-content a:hover {
   color: #ffe082;
 }
+
+/* Direction utilities for phone numbers, LTR inputs and codes */
+.dir-ltr {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+}
+

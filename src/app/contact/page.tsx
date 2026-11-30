@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  MapPin,
   Phone,
   Mail,
   Send,
@@ -102,23 +101,15 @@ export default function ContactPage() {
               <div className="space-y-4 text-xs sm:text-sm">
                 <div className="flex items-start gap-3">
                   <div className="p-2.5 rounded-xl bg-[#C5A059]/10 text-[#C5A059] shrink-0 mt-0.5">
-                    <MapPin className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="block font-bold text-white">{t("contact.headquarters")}</span>
-                    <span className="text-zinc-400">
-                      {lang === "en" ? (contact?.addressEn || t("contact.address_fallback")) : (contact?.address || t("contact.address_fallback"))}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-xl bg-[#C5A059]/10 text-[#C5A059] shrink-0 mt-0.5">
                     <Phone className="w-4 h-4" />
                   </div>
                   <div>
                     <span className="block font-bold text-white">{t("contact.toll_free")}</span>
-                    <span className="text-zinc-400 font-mono dir-ltr">
+                    <span
+                      dir="ltr"
+                      className="text-zinc-400 font-mono dir-ltr inline-block text-left"
+                      style={{ direction: "ltr", unicodeBidi: "isolate" }}
+                    >
                       {contact?.contactPhone || "+966 11 000 0000"}
                     </span>
                   </div>
@@ -131,7 +122,11 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <span className="block font-bold text-white">{t("contact.secondary_phone")}</span>
-                      <span className="text-zinc-400 font-mono dir-ltr">
+                      <span
+                        dir="ltr"
+                        className="text-zinc-400 font-mono dir-ltr inline-block text-left"
+                        style={{ direction: "ltr", unicodeBidi: "isolate" }}
+                      >
                         {contact.secondaryPhone}
                       </span>
                     </div>
@@ -144,7 +139,11 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <span className="block font-bold text-white">{t("contact.email")}</span>
-                    <span className="text-zinc-400 font-mono dir-ltr">
+                    <span
+                      dir="ltr"
+                      className="text-zinc-400 font-mono dir-ltr inline-block text-left"
+                      style={{ direction: "ltr", unicodeBidi: "isolate" }}
+                    >
                       {contact?.email || "vip@eshraqat-almustaqbal.sa"}
                     </span>
                   </div>
@@ -217,12 +216,13 @@ export default function ContactPage() {
                     <div>
                       <label className="block text-xs text-zinc-300 mb-1">{t("contact.phone_label")}</label>
                       <input
+                        dir="ltr"
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+966 5X XXX XXXX"
                         required
-                        className="w-full p-3 bg-[#1C1C22] border border-white/10 rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:border-[#C5A059] dir-ltr"
+                        className="w-full p-3 bg-[#1C1C22] border border-white/10 rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:border-[#C5A059] dir-ltr text-left"
                       />
                     </div>
                   </div>
@@ -231,12 +231,13 @@ export default function ContactPage() {
                     <div>
                       <label className="block text-xs text-zinc-300 mb-1">{t("contact.email_label")}</label>
                       <input
+                        dir="ltr"
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="client@example.com"
                         required
-                        className="w-full p-3 bg-[#1C1C22] border border-white/10 rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:border-[#C5A059] dir-ltr"
+                        className="w-full p-3 bg-[#1C1C22] border border-white/10 rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:border-[#C5A059] dir-ltr text-left"
                       />
                     </div>
 
