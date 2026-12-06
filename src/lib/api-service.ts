@@ -2438,6 +2438,12 @@ function mapBackendProperty(item: any): Property {
         : item.livingRooms !== undefined && item.livingRooms !== null
         ? Number(item.livingRooms)
         : undefined,
+    totalFloors:
+      item.residentialTotalFloors !== undefined && item.residentialTotalFloors !== null
+        ? Number(item.residentialTotalFloors)
+        : item.totalFloors !== undefined && item.totalFloors !== null
+        ? Number(item.totalFloors)
+        : undefined,
     yearBuilt: item.yearBuilt || 2025,
     featured: Boolean(item.featured),
     status: item.status || "PUBLISHED",

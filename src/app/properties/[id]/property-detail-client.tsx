@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
@@ -460,21 +460,28 @@ export function PropertyDetailClient({ property, similarProperties }: PropertyDe
                   icon: Bed,
                   label: lang === "en" ? "Bedrooms" : "غرف النوم",
                   value: `${property.bedrooms} ${lang === "en" ? "Rooms" : "غرف"}`,
-                  show: Boolean(property.bedrooms && property.bedrooms > 0),
+                  show: Boolean(property.bedrooms && property.bedrooms > 0 && property.type !== "BUILDING" && property.category === "RESIDENTIAL"),
                 },
                 {
                   id: "bathrooms",
                   icon: Bath,
                   label: lang === "en" ? "Bathrooms" : "دورات المياه",
                   value: `${property.bathrooms} ${lang === "en" ? "Baths" : "حمامات"}`,
-                  show: Boolean(property.bathrooms && property.bathrooms > 0),
+                  show: Boolean(property.bathrooms && property.bathrooms > 0 && property.type !== "BUILDING" && property.category === "RESIDENTIAL"),
                 },
                 {
                   id: "livingRooms",
                   icon: Home,
                   label: lang === "en" ? "Living Rooms" : "صالات المعيشة",
                   value: `${property.livingRooms} ${lang === "en" ? "Salons" : "صالات"}`,
-                  show: Boolean(property.livingRooms && property.livingRooms > 0),
+                  show: Boolean(property.livingRooms && property.livingRooms > 0 && property.type !== "BUILDING" && property.category === "RESIDENTIAL"),
+                },
+                {
+                  id: "totalFloors",
+                  icon: Home,
+                  label: lang === "en" ? "Total Floors" : "إجمالي الأدوار",
+                  value: `${property.totalFloors} ${lang === "en" ? "Floors" : "أدوار"}`,
+                  show: Boolean(property.totalFloors && property.totalFloors > 0 && property.category === "RESIDENTIAL"),
                 },
                 {
                   id: "parking",
@@ -495,7 +502,7 @@ export function PropertyDetailClient({ property, similarProperties }: PropertyDe
                   icon: Award,
                   label: lang === "en" ? "Water Availability" : "توفر المياه",
                   value: property.waterAvailability ? (lang === "en" ? "Available" : "متوفرة") : (lang === "en" ? "Not available" : "غير متوفرة"),
-                  show: property.waterAvailability !== undefined,
+                  show: property.waterAvailability !== undefined && property.type !== "LAND" && property.type !== "MIXED_LAND",
                 },
                 {
                   id: "activity",

@@ -53,6 +53,28 @@ export function Footer() {
   const rawSocial = cmsConfig?.socialLinks;
   const socialLinks = Array.isArray(rawSocial) ? rawSocial.filter((s: any) => s.enabled !== false) : [];
 
+  const sanitizeSocialUrl = (rawUrl: string, platform?: string): string => {
+    const cleaned = (rawUrl || "").replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "").trim();
+    if (!cleaned) return "#";
+    const isWhatsApp = (platform || "").toUpperCase().includes("WHATSAPP") || /wa\.me|whatsapp\.com/i.test(cleaned);
+    if (!isWhatsApp) return cleaned;
+
+    const [basePart, queryPart] = cleaned.split("?");
+    if (/whatsapp\.com\/send/i.test(basePart) && queryPart) {
+      const params = new URLSearchParams(queryPart);
+      const phone = (params.get("phone") || "").replace(/[^0-9]/g, "");
+      if (phone) {
+        params.set("phone", phone);
+        return `https://api.whatsapp.com/send?${params.toString()}`;
+      }
+    }
+    const digits = basePart.replace(/[^0-9]/g, "");
+    if (digits) {
+      return queryPart ? `https://wa.me/${digits}?${queryPart}` : `https://wa.me/${digits}`;
+    }
+    return cleaned;
+  };
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -225,7 +247,7 @@ export function Footer() {
                 socialLinks.map((s: any) => (
                   <a
                     key={s.id}
-                    href={s.url}
+                    href={sanitizeSocialUrl(s.url, s.platform)}
                     target="_blank"
                     rel="noreferrer"
                     className="w-8 h-8 rounded-xl bg-white/5 hover:bg-[#C5A059] hover:text-black text-white flex items-center justify-center transition-all hover:scale-105"

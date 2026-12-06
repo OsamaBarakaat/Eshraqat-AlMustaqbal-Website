@@ -66,6 +66,7 @@ export interface Property {
   bedrooms?: number;
   bathrooms?: number;
   livingRooms?: number;
+  totalFloors?: number;
   yearBuilt?: number;
   featured?: boolean;
   status: PropertyStatus;
